@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\RegisteredModels;
@@ -366,9 +367,10 @@ class RegisteredModelsController extends Controller
     {
         $request->validate([
             'nazwa' => ['required', 'string', 'max:150'],
-            'users_id' => ['required', 'integer'],
+            'users_id' => ['required', 'integer', 'exists:users,id'],
             'categories_id' => ['required', 'integer']
         ]);
+        Gate::authorize('manage', User::findOrFail($request->users_id));
 
         $registered_model = RegisteredModels::create([
             'nazwa' => $request->nazwa,
@@ -525,6 +527,8 @@ class RegisteredModelsController extends Controller
     //Geting list of models for user
     public function get_models(int $id)
     {
+        Gate::authorize('manage', User::findOrFail($id));
+
         $models = RegisteredModels::where('users_id', $id)
             ->join('categories', 'categories_id', '=', 'idkat')
             ->select('registered_models.*', 'categories.klasa', 'categories.symbol', 'categories.nazwa as categoryName')
@@ -614,6 +618,7 @@ class RegisteredModelsController extends Controller
     public function update_model(Request $request, int $id)
     {
         $model = RegisteredModels::findOrFail($id);
+        $this->authorizeModel($model);
         $request->validate([
             'nazwa' => ['required', 'string', 'max:150'],
             'users_id' => ['required', 'integer'],
@@ -630,8 +635,19 @@ class RegisteredModelsController extends Controller
 
     public function delete_model(int $id)
     {
-        RegisteredModels::findOrFail($id)->delete();
+        $model = RegisteredModels::findOrFail($id);
+        $this->authorizeModel($model);
+        $model->delete();
+
         return response()->noContent();
+    }
+
+    private function authorizeModel(RegisteredModels $model): void
+    {
+        $owner = User::find($model->users_id);
+
+        // Models without an existing owner are left to administrators.
+        $owner ? Gate::authorize('manage', $owner) : Gate::authorize('admin');
     }
 
     public function remove_absent_model(int $id)

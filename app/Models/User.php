@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AdminFlag;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -14,6 +15,8 @@ use Filament\Models\Contracts\HasName;
 class User extends Authenticatable implements FilamentUser, HasName
 {
     use HasApiTokens, HasFactory, Notifiable;
+
+    public const SUPER_ADMIN = 15;
 
     protected $table = 'users';
     public $timestamps = false;
@@ -44,7 +47,29 @@ class User extends Authenticatable implements FilamentUser, HasName
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->admin === 15;
+        return $this->isSuperAdmin();
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return (int) $this->admin === self::SUPER_ADMIN;
+    }
+
+    public function isAdmin(): bool
+    {
+        return ((int) $this->admin & AdminFlag::Admin->value) !== 0;
+    }
+
+    public function isJudge(): bool
+    {
+        $mask = AdminFlag::Judge->value | AdminFlag::JudgeAlternate->value | AdminFlag::Admin->value;
+
+        return ((int) $this->admin & $mask) !== 0;
+    }
+
+    public function isGuardianOf(User $other): bool
+    {
+        return (int) $other->idopiekuna === (int) $this->id;
     }
 
     public function getFilamentName(): string

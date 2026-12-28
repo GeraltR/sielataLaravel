@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use Filament\Support\Assets\Css;
 use Filament\Support\Assets\Js;
 use Filament\Support\Facades\FilamentAsset;
@@ -34,6 +36,9 @@ class AppServiceProvider extends ServiceProvider
         ResetPassword::createUrlUsing(function (object $notifiable, string $token) {
             return config('app.frontend_url')."/password-reset/$token?email={$notifiable->getEmailForPasswordReset()}";
         });
+        Gate::define('admin', fn (User $user): bool => $user->isAdmin());
+        Gate::define('judge', fn (User $user): bool => $user->isJudge());
+
         Validator::extend('google_captcha', function ($attribute, $value, $parameters, $validator) {
 
             $http = Http::asForm()->post(config('google_captcha.gc_verification_url'), [

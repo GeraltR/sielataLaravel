@@ -10,10 +10,24 @@ Route::get('/podziekowania/{acknowledgement}/print', [AcknowledgementPrintContro
     ->whereNumber('acknowledgement')
     ->name('acknowledgements.print');
 
-Route::get('/xdebug', function () { xdebug_info(); });
-Route::get('/phpinfo', function () { phpinfo(); });
 Route::get('/', function () {
-    return ['Laravel' => app()->version()];
+    return '<!DOCTYPE html><html lang="pl">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>Podziękowanie</title>
+                <style>
+                    body {
+                        font-family: Arial, sans-serif;
+                        display: flex;
+                    }
+                </style>
+            </head>
+            <body>
+                <h1>Podziękowanie</h1>
+                <p Witaj w naszej aplikacji!</p>
+            </body>
+            </html>';
 });
 
 require __DIR__.'/auth.php';
