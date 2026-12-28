@@ -6,6 +6,8 @@ use App\Models\FestivalEdition;
 use App\Models\RegisteredModels;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class ScoringWindowTest extends TestCase
@@ -41,7 +43,7 @@ class ScoringWindowTest extends TestCase
             'festival_start' => now()->subDay(),
             'festival_end' => now(),
             'results_at' => now(),
-            'score_up' => $scoreUp,
+            'score_up' => $scoreUp === null ? null : Carbon::parse($scoreUp)->setTimezone('Europe/Warsaw')->toDateTimeString(),
             'active' => true,
         ]);
     }
@@ -104,6 +106,25 @@ class ScoringWindowTest extends TestCase
         ]);
 
         $response->assertStatus(403);
+    }
+
+    public static function seasons(): array
+    {
+        return ['winter time' => ['2026-01-15'], 'summer time' => ['2026-07-15']];
+    }
+
+    #[DataProvider('seasons')]
+    public function test_score_up_is_read_as_polish_time(string $day): void
+    {
+        $this->travelTo(Carbon::parse("$day 17:59:00", 'Europe/Warsaw'));
+        $this->makeFestival(null)->update(['score_up' => "$day 18:00:00"]);
+        $this->actingAs($this->makeUser(1));
+        $points = ['model_id' => 1, 'points' => 5, 'flaga' => 0];
+
+        $this->postJson('/api/set_points/1', $points)->assertOk();
+
+        $this->travelTo(Carbon::parse("$day 18:01:00", 'Europe/Warsaw'));
+        $this->postJson('/api/set_points/1', $points)->assertForbidden();
     }
 
     public function test_missing_score_up_does_not_block_saving(): void

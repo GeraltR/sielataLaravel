@@ -8,9 +8,13 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\RegisteredModels;
 use App\Models\User;
+use App\Services\FestivalTerms;
 
 class RegisteredModelsController extends Controller
 {
+    public function __construct(private readonly FestivalTerms $terms)
+    {
+    }
 
     public function get_statistics()
     {
@@ -370,6 +374,11 @@ class RegisteredModelsController extends Controller
             'categories_id' => ['required', 'integer']
         ]);
         Gate::authorize('manage', User::findOrFail($request->users_id));
+        abort_unless(
+            $request->user()->isAdmin() || $this->terms->isRegistrationOpen(),
+            403,
+            'Rejestracja modeli jest w tej chwili zamknięta.'
+        );
 
         $registered_model = RegisteredModels::create([
             'nazwa' => $request->nazwa,
@@ -615,6 +624,7 @@ class RegisteredModelsController extends Controller
     {
         $model = RegisteredModels::findOrFail($id);
         $this->authorizeModel($model);
+        $this->ensureModelIsEditable($model);
         $request->validate([
             'nazwa' => ['required', 'string', 'max:150'],
             'users_id' => ['required', 'integer'],
@@ -633,9 +643,21 @@ class RegisteredModelsController extends Controller
     {
         $model = RegisteredModels::findOrFail($id);
         $this->authorizeModel($model);
+        $this->ensureModelIsEditable($model);
         $model->delete();
 
         return response()->noContent();
+    }
+
+    /** Competitors may change a model only before the cutoff and before it gets a start number. */
+    private function ensureModelIsEditable(RegisteredModels $model): void
+    {
+        if (auth()->user()->isAdmin()) {
+            return;
+        }
+
+        abort_unless($this->terms->isEditingOpen(), 403, 'Termin zmian w zgłoszeniach już minął.');
+        abort_if((int) $model->konkurs !== 0, 403, 'Model ma nadany numer startowy i nie można go zmienić.');
     }
 
     private function authorizeModel(RegisteredModels $model): void

@@ -14,6 +14,7 @@ return [
     */
 
     'reset' => 'Twojehasło zostało zmienione!',
+    'sent_if_exists' => 'Jeśli konto z tym adresem istnieje, wysłaliśmy na nie link do ustawienia nowego hasła.',
     'sent' => 'Wysłaliśmy na podany adres e-maila z linkiem do ustawienia nowego hasła!',
     'throttled' => 'Proszę poczekać przed ponowną próbą.',
     'token' => 'Token dla zmiany hasła jest nieprawidłowy.',
