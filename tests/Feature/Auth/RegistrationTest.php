@@ -3,6 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
@@ -11,11 +12,17 @@ class RegistrationTest extends TestCase
 
     public function test_new_users_can_register(): void
     {
+        Http::fake(['*' => Http::response(['success' => true])]);
+
         $response = $this->post('/register', [
-            'name' => 'Test User',
+            'imie' => 'Jan',
+            'nazwisko' => 'Kowalski',
             'email' => 'test@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
+            'rokur' => 1990,
+            'miasto' => 'Warszawa',
+            'recaptchatoken' => 'test-token',
         ]);
 
         $this->assertAuthenticated();
