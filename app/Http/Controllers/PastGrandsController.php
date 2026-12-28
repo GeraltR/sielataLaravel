@@ -35,7 +35,6 @@ class PastGrandsController extends Controller
                 'users.nazwisko',
                 'users.miasto',
                 'users.klub',
-                'users.rokur',
                 DB::raw('IF (users.rokur <= ' . ($year - 18) . ', "Senior", IF (users.rokur > ' . ($year - 14) . ', "Młodzik", "Junior")) AS kategoriaWiek')
             )
             ->where('past_grands.year', $year)

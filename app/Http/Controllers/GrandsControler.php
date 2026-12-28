@@ -84,7 +84,6 @@ class GrandsControler extends Controller
                 'users.nazwisko',
                 'users.miasto',
                 'users.klub',
-                'users.rokur',
                 DB::raw('IF (users.rokur <= ' . ($maxYear - 18) . ', "Senior", IF (users.rokur > ' . ($maxYear - 14) . ', "Młodzik", "Junior")) AS kategoriaWiek')
             )
             ->orderBy($order_field, $direct)
