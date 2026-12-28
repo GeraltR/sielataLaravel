@@ -26,6 +26,7 @@ class FestivalEdition extends Model
         'festival_start',
         'festival_end',
         'results_at',
+        'score_up',
         'active',
     ];
 

@@ -30,6 +30,7 @@ class FestivalController extends Controller
             'festival_start' => $festival->festival_start,
             'festival_end' => $festival->festival_end,
             'results_at' => $festival->results_at,
+            'score_up' => $festival->score_up,
         ]);
     }
 

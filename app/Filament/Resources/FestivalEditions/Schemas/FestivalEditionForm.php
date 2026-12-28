@@ -86,6 +86,12 @@ class FestivalEditionForm
                             ->native(false)
                             ->displayFormat('d.m.Y H:i')
                             ->required(),
+
+                        DateTimePicker::make('score_up')
+                            ->label('Termin nadawania numeracji i zatwierdzania wyników przez sędziów')
+                            ->native(false)
+                            ->displayFormat('d.m.Y H:i')
+                            ->required(),
                     ]),
             ]);
     }
