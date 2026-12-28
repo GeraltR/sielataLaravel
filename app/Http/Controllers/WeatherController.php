@@ -9,13 +9,14 @@ class WeatherController extends Controller
 {
     public function store(Request $request)
     {
-        \Log::info('weather store called', [
-            'key_match' => hash_equals(config('services.weather.cron_token'), $request->query('key', '')),
-            'data' => $request->all()
-        ]);
-        if (!hash_equals(config('services.weather.cron_token'), $request->query('key', ''))) {
+        if (!$this->hasValidCronToken($request)) {
+            \Log::warning('weather store rejected: invalid key', ['ip' => $request->ip()]);
+
             return response('Unauthorized', 403);
         }
+
+        // A key sent in the query string must stay out of the log.
+        \Log::info('weather store called', ['data' => $request->except('key')]);
 
         $data = $request->validate([
             'temp'     => 'required|numeric',
@@ -38,6 +39,15 @@ class WeatherController extends Controller
         }
 
         return response()->noContent();
+    }
+
+    private function hasValidCronToken(Request $request): bool
+    {
+        $expected = (string) config('services.weather.cron_token');
+        // TODO: drop the `key` query parameter once the cron sends the header.
+        $given = $request->header('X-Cron-Token') ?? $request->query('key');
+
+        return $expected !== '' && is_string($given) && hash_equals($expected, $given);
     }
 
     public function history()
