@@ -19,13 +19,16 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['https://festiwal.sielata.com.pl',
-        'https://sielata.com.pl',
-        'https://www.sielata.com.pl',
-        'https://pogoda.sielata.com.pl',
-        'http://localhost:5173', 
-        'http://localhost:5174'
-    ],
+    'allowed_origins' => array_merge(
+        [
+            'https://festiwal.sielata.com.pl',
+            'https://sielata.com.pl',
+            'https://www.sielata.com.pl',
+            'https://pogoda.sielata.com.pl',
+        ],
+        // Vite dev servers, only for local development.
+        env('APP_ENV') === 'local' ? ['http://localhost:5173', 'http://localhost:5174'] : [],
+    ),
 
     'allowed_origins_patterns' => [],
 
