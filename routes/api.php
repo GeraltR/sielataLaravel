@@ -78,4 +78,5 @@ Route::post('/contact', [ContactController::class, 'send'])
     ->middleware('throttle:5,1,contact');
 
 Route::get('/weather/history', [WeatherController::class, 'history']);
-Route::post('/weather/log', [WeatherController::class, 'store']);
+Route::post('/weather/log', [WeatherController::class, 'store'])
+    ->middleware('throttle:10,1,weather');

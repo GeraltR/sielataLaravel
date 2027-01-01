@@ -64,4 +64,15 @@ class WeatherLogTest extends TestCase
         $this->assertDatabaseCount('weather_readings', 0);
         $this->assertStringNotContainsString('wrong-secret', implode("\n", $this->logged));
     }
+
+    public function test_requests_over_the_limit_are_throttled(): void
+    {
+        for ($attempt = 1; $attempt <= 10; $attempt++) {
+            $this->postJson('/api/weather/log', self::READING, ['X-Cron-Token' => 'nope'])->assertForbidden();
+        }
+
+        $this->postJson('/api/weather/log', self::READING, ['X-Cron-Token' => self::TOKEN])->assertTooManyRequests();
+
+        $this->assertDatabaseCount('weather_readings', 0);
+    }
 }
