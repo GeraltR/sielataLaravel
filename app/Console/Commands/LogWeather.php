@@ -6,6 +6,7 @@ namespace App\Console\Commands;
 
 use App\Services\WeatherLogger;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class LogWeather extends Command
@@ -17,9 +18,15 @@ class LogWeather extends Command
     public function handle(WeatherLogger $logger): int
     {
         try {
-            $logger->log();
+            if (! $logger->log()) {
+                Log::warning('No data from the weather station.');
+                $this->warn('No data from the weather station.');
+
+                return self::FAILURE;
+            }
         } catch (Throwable $e) {
-            report($e);
+            // Not report(): Laravel silently skips validation exceptions.
+            Log::error('Weather reading was not saved.', ['exception' => $e]);
             $this->error('Weather reading was not saved.');
 
             return self::FAILURE;
