@@ -74,7 +74,8 @@ Route::get('/festival/current/topics', [FestivalTopicController::class, 'current
 
 Route::get('/sponsors', [SponsorController::class, 'index']);
 
-Route::post('/contact', [ContactController::class, 'send']);
+Route::post('/contact', [ContactController::class, 'send'])
+    ->middleware('throttle:5,1,contact');
 
 Route::get('/weather/history', [WeatherController::class, 'history']);
 Route::post('/weather/log', [WeatherController::class, 'store']);
