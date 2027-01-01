@@ -40,7 +40,8 @@ return [
     ],
 
     'weather' => [
-        'cron_token' => env('WEATHER_CRON_TOKEN')
+        'cron_token' => env('WEATHER_CRON_TOKEN'),
+        'source_url' => env('WEATHER_SOURCE_URL', 'https://pogoda.sielata.com.pl/weather.php'),
     ],
 
 ];
